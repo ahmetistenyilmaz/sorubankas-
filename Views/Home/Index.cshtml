@@ -1,0 +1,42 @@
+@model IEnumerable<SoruBankasi.Models.Subject>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge">📚 Bilgini Test Et</div>
+        <h1>Soru <span>Bankası</span></h1>
+        <p>Konuları seç, testleri çöz ve ne kadar bildiğini keşfet.</p>
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <div class="hero-actions">
+                <a asp-area="Identity" asp-page="/Account/Register" class="btn-hero-primary">Ücretsiz Kaydol</a>
+                <a asp-area="Identity" asp-page="/Account/Login" class="btn-hero-outline">Giriş Yap</a>
+            </div>
+        }
+    </div>
+</section>
+
+<div class="container main-content">
+    <div class="section-header">
+        <h2>Konular</h2>
+        <p>Bir konuya tıkla, mevcut testleri gör ve hemen başla.</p>
+    </div>
+
+    <div class="subjects-grid">
+        @foreach (var subject in Model)
+        {
+            <a asp-controller="Test" asp-action="BySubject" asp-route-id="@subject.Id" class="subject-card">
+                <span class="subject-icon">@subject.Icon</span>
+                <div class="subject-info">
+                    <h3>@subject.Name</h3>
+                    <span class="subject-meta">@subject.Tests.Count test &bull; @subject.Tests.Sum(t => t.Questions.Count) soru</span>
+                </div>
+                <span class="subject-arrow">→</span>
+            </a>
+        }
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model SoruBankasi.Models.Subject
+
+@{
+    ViewData["Title"] = Model.Name + " Testleri";
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb-custom" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>@Model.Name</span>
+        </nav>
+        <div class="page-header-content">
+            <span class="subject-icon-lg">@Model.Icon</span>
+            <div>
+                <h1>@Model.Name</h1>
+                <p>@Model.Tests.Count test · @Model.Tests.Sum(t => t.Questions.Count) soru</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container main-content">
+    @if (!Model.Tests.Any())
+    {
+        <div class="empty-state">
+            <span>📭</span>
+            <p>Bu konuya ait henüz test eklenmemiş.</p>
+        </div>
+    }
+    else
+    {
+        <div class="tests-grid">
+            @foreach (var test in Model.Tests)
+            {
+                <a asp-controller="Test" asp-action="Start" asp-route-id="@test.Id" class="test-card">
+                    <div class="test-card-icon">📝</div>
+                    <div class="test-card-info">
+                        <h4>@test.Name</h4>
+                        <span>@test.Questions.Count soru</span>
+                    </div>
+                    <span class="test-card-arrow">→</span>
+                </a>
+            }
+        </div>
+    }
+</div>

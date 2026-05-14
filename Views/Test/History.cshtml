@@ -1,0 +1,81 @@
+@model IEnumerable<SoruBankasi.Models.TestAttempt>
+
+@{
+    ViewData["Title"] = "Test Geçmişim";
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb-custom" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Geçmişim</span>
+        </nav>
+        <h1>Test Geçmişim</h1>
+        <p>Çözdüğün tüm testler ve sonuçları.</p>
+    </div>
+</div>
+
+<div class="container main-content">
+    @if (!Model.Any())
+    {
+        <div class="empty-state">
+            <span>📋</span>
+            <p>Henüz hiç test çözmedin. <a asp-controller="Home" asp-action="Index">Konulara git</a> ve hemen başla!</p>
+        </div>
+    }
+    else
+    {
+        <div class="history-stats">
+            <div class="stat-card">
+                <div class="stat-value">@Model.Count()</div>
+                <div class="stat-label">Toplam Test</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">@Model.Count(a => a.Percentage >= 70)</div>
+                <div class="stat-label">Başarılı (≥70%)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">%@((int)Model.Average(a => a.Percentage))</div>
+                <div class="stat-label">Ortalama Puan</div>
+            </div>
+        </div>
+
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Konu</th>
+                    <th>Test</th>
+                    <th>Puan</th>
+                    <th>Başarı</th>
+                    <th>Tarih</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int i = 1; }
+                @foreach (var attempt in Model)
+                {
+                    string scoreClass = attempt.Percentage >= 70 ? "badge-success" : attempt.Percentage >= 40 ? "badge-warning" : "badge-danger";
+                    <tr>
+                        <td class="row-num">@(i++)</td>
+                        <td>@attempt.Test.Subject.Name</td>
+                        <td class="fw-semibold">@attempt.Test.Name</td>
+                        <td>@attempt.CorrectCount / @attempt.TotalCount</td>
+                        <td><span class="score-badge @scoreClass">%@attempt.Percentage</span></td>
+                        <td class="text-muted-sm">@attempt.TakenAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <form asp-action="DeleteAttempt" asp-controller="Test" method="post" style="display:inline"
+                                  onsubmit="return confirm('Bu kaydı silmek istiyor musun?')">
+                                <input type="hidden" name="id" value="@attempt.Id" />
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-delete" title="Sil">✕</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

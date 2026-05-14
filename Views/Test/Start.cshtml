@@ -1,0 +1,66 @@
+@model SoruBankasi.Models.Test
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-header">
+    <div class="container">
+        <nav class="breadcrumb-custom" aria-label="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+            <span class="breadcrumb-sep">›</span>
+            <a asp-controller="Test" asp-action="BySubject" asp-route-id="@Model.SubjectId">@Model.Subject.Name</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>@Model.Name</span>
+        </nav>
+        <h1>@Model.Name</h1>
+        <p>@Model.Questions.Count soruyu cevaplayıp testi tamamla.</p>
+    </div>
+</div>
+
+<div class="container main-content">
+    <form asp-controller="Test" asp-action="Submit" method="post">
+        <input type="hidden" name="testId" value="@Model.Id" />
+        @Html.AntiForgeryToken()
+
+        @{ int qNum = 1; }
+        @foreach (var q in Model.Questions)
+        {
+            <div class="question-card" id="q-@q.Id">
+                <div class="question-header">
+                    <span class="question-number">@(qNum++)</span>
+                    <p class="question-text">@q.Content</p>
+                </div>
+                <div class="options-list">
+                    @foreach (var opt in new[] { ("A", q.OptionA), ("B", q.OptionB), ("C", q.OptionC), ("D", q.OptionD) })
+                    {
+                        <label class="answer-option">
+                            <input type="radio" name="answer_@q.Id" value="@opt.Item1" />
+                            <span class="option-letter">@opt.Item1</span>
+                            <span class="option-text">@opt.Item2</span>
+                        </label>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="submit-area">
+            <a asp-controller="Test" asp-action="BySubject" asp-route-id="@Model.SubjectId" class="btn-back">← Geri</a>
+            <button type="submit" class="btn-submit">Testi Bitir ve Sonuçları Gör</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    document.querySelectorAll('.answer-option input[type="radio"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            const name = this.name;
+            document.querySelectorAll(`input[name="${name}"]`).forEach(function(r) {
+                r.closest('.answer-option').classList.remove('selected');
+            });
+            this.closest('.answer-option').classList.add('selected');
+        });
+    });
+</script>
+}

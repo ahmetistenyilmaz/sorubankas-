@@ -1,0 +1,74 @@
+@model SoruBankasi.Models.ViewModels.TestResultViewModel
+
+@{
+    ViewData["Title"] = "Test Sonucu";
+    string scoreClass = Model.Percentage >= 70 ? "score-high" : Model.Percentage >= 40 ? "score-mid" : "score-low";
+    string scoreEmoji = Model.Percentage >= 70 ? "🎉" : Model.Percentage >= 40 ? "📊" : "📖";
+}
+
+<div class="container main-content">
+
+    <div class="result-hero @scoreClass">
+        <div class="result-emoji">@scoreEmoji</div>
+        <div class="result-score">@Model.CorrectCount / @Model.TotalCount</div>
+        <div class="result-percent">%@Model.Percentage</div>
+        <div class="result-test-name">@Model.TestName · @Model.SubjectName</div>
+        <div class="result-message">
+            @if (Model.Percentage >= 70)
+            { <span>Harika! Konuya hakimiyetin çok iyi.</span> }
+            else if (Model.Percentage >= 40)
+            { <span>Fena değil, biraz daha çalışabilirsin.</span> }
+            else
+            { <span>Bu konuyu tekrar çalışmanı öneririz.</span> }
+        </div>
+    </div>
+
+    <div class="result-actions">
+        <a asp-controller="Test" asp-action="BySubject" asp-route-id="@Model.SubjectId" class="btn-back">← Testlere Dön</a>
+        <a asp-controller="Home" asp-action="Index" class="btn-outline-primary-custom">Tüm Konular</a>
+    </div>
+
+    <h2 class="review-title">Soru Analizi</h2>
+
+    @{ int i = 1; }
+    @foreach (var item in Model.Results)
+    {
+        bool noAnswer = string.IsNullOrEmpty(item.SelectedOption);
+        <div class="result-question-card @(item.IsCorrect ? "correct" : "wrong")">
+            <div class="result-q-header">
+                <span class="result-q-num @(item.IsCorrect ? "num-correct" : "num-wrong")">@(i++)</span>
+                <p class="result-q-text">@item.Content</p>
+            </div>
+            <div class="result-answers">
+                @foreach (var opt in new[] { "A", "B", "C", "D" })
+                {
+                    string text = item.GetOptionText(opt);
+                    bool isSelected = item.SelectedOption == opt;
+                    bool isCorrect  = item.CorrectOption  == opt;
+
+                    string cls = "";
+                    if (isCorrect && isSelected)  cls = "ans-correct-selected";
+                    else if (isCorrect)            cls = "ans-correct";
+                    else if (isSelected)           cls = "ans-wrong-selected";
+
+                    <div class="result-answer-row @cls">
+                        <span class="ans-letter">@opt</span>
+                        <span class="ans-text">@text</span>
+                        @if (isCorrect && isSelected)  { <span class="ans-badge badge-correct">✓ Doğru</span> }
+                        else if (isCorrect)             { <span class="ans-badge badge-correct">✓ Doğru cevap</span> }
+                        else if (isSelected)            { <span class="ans-badge badge-wrong">✗ Yanlış</span> }
+                    </div>
+                }
+                @if (noAnswer)
+                {
+                    <div class="ans-skipped">⚠️ Bu soruyu boş bıraktın.</div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="result-actions result-actions-bottom">
+        <a asp-controller="Test" asp-action="BySubject" asp-route-id="@Model.SubjectId" class="btn-back">← Testlere Dön</a>
+        <a asp-controller="Home" asp-action="Index" class="btn-outline-primary-custom">Tüm Konular</a>
+    </div>
+</div>
